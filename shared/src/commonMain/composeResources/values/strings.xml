@@ -5264,9 +5264,10 @@
     <string name="display_density">Display density</string>
     <!-- Translators: Settings option for requesting an Android app-window display refresh rate. The operating system may apply a different rate. -->
     <string name="refresh_rate_title">Preferred refresh rate</string>
-    <string name="refresh_rate_description">Requests this rate for the app window. Android may use a different rate based on display support, battery saver, thermal limits, or system settings.</string>
+    <string name="refresh_rate_description">Requests this rate for the app window. System default lowers the rate when you are not interacting with the app. Android may use a different rate based on display support, battery saver, thermal limits, or system settings.</string>
     <string name="refresh_rate_system">System default</string>
     <string name="refresh_rate_maximum">Highest available</string>
+    <string name="refresh_rate_60">60 Hz</string>
     <string name="refresh_rate_90">90 Hz</string>
     <string name="refresh_rate_120">120 Hz</string>
     <string name="refresh_rate_144">144 Hz</string>

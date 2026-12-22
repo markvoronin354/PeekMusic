@@ -9,6 +9,8 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.os.Trace
 import android.util.Log
+import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -53,7 +55,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
-import com.metrolist.android.display.applyRefreshRatePreference
+import com.metrolist.android.display.RefreshRateController
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.listentogether.AndroidPeekFriends
 import com.metrolist.android.locale.AppLocale
@@ -184,8 +186,29 @@ class MainActivity : ComponentActivity() {
         recovery.run { initializeActivity(savedInstanceState) }
     }
 
+    private val refreshRateController = RefreshRateController(this)
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val released = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL
+        if (released || event.actionMasked == MotionEvent.ACTION_DOWN) {
+            refreshRateController.onInteraction(ongoing = !released)
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        refreshRateController.onInteraction()
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        refreshRateController.onInteraction()
+        return super.dispatchGenericMotionEvent(event)
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        refreshRateController.onFocusChanged(hasFocus)
         if (hasFocus) showStartupRecovery()
     }
 
@@ -297,7 +320,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val refreshRateMode = Settings.shared.androidRefreshRateMode
             LaunchedEffect(refreshRateMode) {
-                this@MainActivity.applyRefreshRatePreference(refreshRateMode)
+                refreshRateController.setMode(refreshRateMode)
             }
             val systemDensity = LocalDensity.current
             val windowSize = LocalWindowInfo.current.containerDpSize
@@ -388,6 +411,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         endStartupTrace()
+        refreshRateController.release()
         super.onDestroy()
     }
 
