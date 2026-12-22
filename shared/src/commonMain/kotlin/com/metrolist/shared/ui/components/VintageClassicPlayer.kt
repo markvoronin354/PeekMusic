@@ -498,6 +498,7 @@ fun VintageAudioVideoModeSwitcher(
     videoDescription: String,
     isVideoActive: Boolean,
     isResolving: Boolean,
+    isVideoAvailable: Boolean,
     darkBackdrop: Boolean = false,
     onSongClick: () -> Unit,
     onVideoClick: () -> Unit,
@@ -577,11 +578,11 @@ fun VintageAudioVideoModeSwitcher(
         )
         VintageAudioVideoModeItem(
             selected = isVideoActive,
-            enabled = !isResolving,
+            enabled = isVideoAvailable && !isResolving,
             description = videoDescription,
             icon = if (isVideoActive) MetrolistIcons.Filled.SmartDisplay else MetrolistIcons.Outlined.SmartDisplay,
             showProgress = isResolving && !isVideoActive,
-            contentColor = iconColor,
+            contentColor = if (isVideoAvailable) iconColor else iconColor.copy(alpha = 0.38f),
             selectedContentColor = selectedIconColor,
             selectedColor = selectedColor,
             modifier = Modifier.weight(1f).fillMaxHeight(),

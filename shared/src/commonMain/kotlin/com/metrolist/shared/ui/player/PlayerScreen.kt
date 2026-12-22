@@ -1092,6 +1092,8 @@ fun PlayerScreen(
                 isUploadedSong = currentSong?.isUploaded == true,
             )
 
+    val canSwitchVideo = isVideoModeActive || uiState.isVideoAvailable
+
     var showPlayerMenu by remember { mutableStateOf(false) }
     var showSongDetails by remember { mutableStateOf(false) }
     var showSleepTimerDialog by remember { mutableStateOf(false) }
@@ -1576,6 +1578,7 @@ fun PlayerScreen(
                                             if (isVideoModeActive) Res.string.switch_to_audio else Res.string.switch_to_video,
                                         ),
                                     isLoading = isVideoModeResolving,
+                                    enabled = canSwitchVideo,
                                     onClick = {
                                         showPlayerMenu = false
                                         playerConnection?.setVideoMode(!isVideoModeActive)
@@ -1998,7 +2001,7 @@ fun PlayerScreen(
                                         null
                                     },
                                 isVideoActive = isVideoModeActive,
-                                isVideoEnabled = !isVideoModeResolving,
+                                isVideoEnabled = !isVideoModeResolving && canSwitchVideo,
                                 isCasting = castState.isConnected,
                                 isBuffering = castState.isBuffering,
                             )
@@ -2227,6 +2230,7 @@ fun PlayerScreen(
                                                             videoDescription = videoText,
                                                             isVideoActive = isVideoActive,
                                                             isResolving = isVideoResolving,
+                                                            isVideoAvailable = canSwitchVideo,
                                                             darkBackdrop = usesDarkBackdropPalette,
                                                             containerColor = topActionContainerColor,
                                                             contentColor = topActionContentColor,
@@ -2343,7 +2347,7 @@ fun PlayerScreen(
                                                                     ToggleButton(
                                                                         interactionSource = interactionSource,
                                                                         checked = isVideoActive,
-                                                                        enabled = showVideoButton && !isVideoResolving,
+                                                                        enabled = canSwitchVideo && !isVideoResolving,
                                                                         onCheckedChange = {
                                                                             hapticManager.perform(HapticEvent.PRESS)
                                                                             playerConnection?.setVideoMode(true)
@@ -2360,7 +2364,11 @@ fun PlayerScreen(
                                                                                 disabledContainerColor =
                                                                                 topActionContainerColor,
                                                                                 disabledContentColor =
-                                                                                    MaterialTheme.colorScheme.onSecondaryContainer,
+                                                                                    if (canSwitchVideo) {
+                                                                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                                                                    } else {
+                                                                                        topActionContentColor.copy(alpha = 0.38f)
+                                                                                    },
                                                                             ),
                                                                         modifier =
                                                                             Modifier
@@ -2413,7 +2421,7 @@ fun PlayerScreen(
                                                                                 }
                                                                             },
                                                                             text = { Text(videoText) },
-                                                                            enabled = showVideoButton && !isVideoResolving,
+                                                                            enabled = canSwitchVideo && !isVideoResolving,
                                                                             onClick = {
                                                                                 hapticManager.perform(HapticEvent.PRESS)
                                                                                 playerConnection?.setVideoMode(true)
@@ -3461,7 +3469,7 @@ fun PlayerScreen(
                                                         null
                                                     },
                                                 isVideoActive = isVideoModeActive,
-                                                isVideoEnabled = !isVideoModeResolving,
+                                                isVideoEnabled = !isVideoModeResolving && canSwitchVideo,
                                                 onCollapse = onCollapse?.takeIf { playerActionsAtBottom },
                                                 showSleepTimerButton = !playerActionsAtBottom,
                                                 compactHandleSpace = usesCompactQueuePeek,

@@ -376,7 +376,7 @@ class PlayerViewModel(
                     song?.let { fetchAnimatedCover(it, keepAppleCover = sameAlbum && previousAppleMusicAnimatedCoverUrl != null) }
                 }
                 if (preloaded?.musicVideoCanvas == null) song?.let { fetchMusicVideoCanvas(it) }
-                song?.takeIf { it.isVideoSong }?.let { fetchCounterpart(it) }
+                song?.let(::fetchCounterpart)
                 song?.takeIf { it.album?.id == null }?.let(::fetchAlbum)
             } else if (
                 Settings.shared.isAnimatedArtworkOrCanvasEnabled &&
@@ -721,6 +721,12 @@ class PlayerViewModel(
                         }
                     }
                     retimeLyricsIfVideoModeActive(song.id)
+                } else if (song.canSwitchToMusicVideo && Settings.shared.musicVideoPlaybackEnabled) {
+                    // A failed lookup leaves the switch usable so that pressing it can retry.
+                    val result = musicVideoResolver.resolveMusicVideo(song)
+                    if (result is MusicVideoResult.NotFound && _uiState.value.currentSong?.id == song.id) {
+                        _uiState.value = _uiState.value.copy(isVideoAvailable = false)
+                    }
                 }
             }
     }

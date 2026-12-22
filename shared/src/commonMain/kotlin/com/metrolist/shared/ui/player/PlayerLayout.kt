@@ -375,6 +375,7 @@ internal fun TabletPlayerContent(
                                             videoDescription = stringResource(Res.string.video),
                                             isVideoActive = isVideoModeActive,
                                             isResolving = isVideoModeResolving,
+                                            isVideoAvailable = isVideoModeActive || uiState.isVideoAvailable,
                                             onSongClick = {
                                                 hapticManager.perform(HapticEvent.PRESS)
                                                 playerConnection?.setVideoMode(false)
@@ -388,6 +389,7 @@ internal fun TabletPlayerContent(
                                         LandscapePlayerModeSwitcher(
                                             isVideoActive = isVideoModeActive,
                                             isResolving = isVideoModeResolving,
+                                            isVideoAvailable = isVideoModeActive || uiState.isVideoAvailable,
                                             buttonHeight = topButtonSize,
                                             onSongClick = {
                                                 hapticManager.perform(HapticEvent.PRESS)
@@ -769,6 +771,7 @@ private fun Modifier.landscapePlayerInsets(): Modifier = windowInsetsPadding(Win
 private fun LandscapePlayerModeSwitcher(
     isVideoActive: Boolean,
     isResolving: Boolean,
+    isVideoAvailable: Boolean,
     buttonHeight: Dp,
     onSongClick: () -> Unit,
     onVideoClick: () -> Unit,
@@ -821,11 +824,16 @@ private fun LandscapePlayerModeSwitcher(
         }
         ToggleButton(
             checked = isVideoActive,
-            enabled = !isResolving,
+            enabled = isVideoAvailable && !isResolving,
             onCheckedChange = { onVideoClick() },
             shapes = staticConnectedTrailingButtonShapes(),
             contentPadding = PaddingValues(0.dp),
-            colors = colors,
+            colors =
+                if (isVideoAvailable) {
+                    colors
+                } else {
+                    colors.copy(disabledContentColor = colors.contentColor.copy(alpha = 0.38f))
+                },
             modifier =
                 Modifier.size(width = 46.dp, height = buttonHeight).tvFocusHighlight(
                     staticConnectedTrailingButtonShapes().shape,
@@ -1352,6 +1360,7 @@ internal fun LandscapePlayerContent(
                         videoDescription = stringResource(Res.string.video),
                         isVideoActive = isVideoModeActive,
                         isResolving = isVideoModeResolving,
+                        isVideoAvailable = isVideoModeActive || uiState.isVideoAvailable,
                         onSongClick = {
                             hapticManager.perform(HapticEvent.PRESS)
                             playerConnection?.setVideoMode(false)
@@ -1365,6 +1374,7 @@ internal fun LandscapePlayerContent(
                     LandscapePlayerModeSwitcher(
                         isVideoActive = isVideoModeActive,
                         isResolving = isVideoModeResolving,
+                        isVideoAvailable = isVideoModeActive || uiState.isVideoAvailable,
                         buttonHeight = topButtonSize,
                         onSongClick = {
                             hapticManager.perform(HapticEvent.PRESS)
