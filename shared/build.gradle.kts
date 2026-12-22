@@ -926,6 +926,23 @@ dependencies {
     add("kspDesktop", libs.room.compiler)
     add("kspIosArm64", libs.room.compiler)
     add("kspIosSimulatorArm64", libs.room.compiler)
+
+    // JitPack drops the "-metadata" classifier from this file's URL in glyphmind's iOS modules, which breaks IDE sync.
+    components {
+        mapOf(
+            "glyphmind-iosarm64" to "iosArm64",
+            "glyphmind-iossimulatorarm64" to "iosSimulatorArm64",
+        ).forEach { (module, target) ->
+            withModule("com.github.nyxiereal.glyphmind:$module") {
+                withVariant("${target}MetadataElements-published") {
+                    withFiles {
+                        removeAllFiles()
+                        addFile("$module-${id.version}-metadata.jar")
+                    }
+                }
+            }
+        }
+    }
 }
 
 class RoomSchemaArgProvider(
